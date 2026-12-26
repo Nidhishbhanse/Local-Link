@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pathlib import Path
 
 app = FastAPI()
@@ -38,3 +39,23 @@ def list_files():
         "total_files": len(files),
         "files": files
     }
+
+@app.get("/download/{filename}")
+def download_file(filename: str):
+    file_path = SHARED_DIR / filename
+
+    if (
+        file_path.is_symlink()
+        or file_path.resolve().parent != SHARED_DIR.resolve()
+        or not file_path.is_file()
+    ):
+        raise HTTPException(
+            status_code=404,
+            detail="File not found"
+        )
+
+    return FileResponse(
+        path=file_path,
+        filename=file_path.name,
+        media_type="application/octet-stream"
+    )
