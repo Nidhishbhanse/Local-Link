@@ -18,3 +18,6 @@ Thumbs.db
 # Local Link transfer storage
 uploads/
 downloads/
+
+# User shared files
+shared/
