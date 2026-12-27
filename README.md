@@ -1,22 +1,56 @@
 # Local Link
 
-Local Link is a file-sharing application designed to transfer
-files between devices connected to the same local network.
+A local-network file sharing app for laptops, phones and tablets. FastAPI serves a responsive, self-contained web interface. Uploads and downloads preserve the original file bytes.
 
-The goal is to support two-way file transfers between computers
-and mobile devices without requiring cloud storage, user accounts,
-or file compression.
+## Run on Windows
 
-## Project Status
+From the project folder in PowerShell:
 
-Early development.
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+ipconfig
+python start.py --ip 192.168.4.49
+```
 
-## Planned Features
+Replace the example IP with the current Wi-Fi IPv4 address. Allow access through Windows Firewall on trusted private networks only. Open the URL printed by the server on the laptop and iPad, or scan the displayed QR code. Enter the pairing code printed in the terminal on each device. Press Ctrl+C to stop the server.
 
-- Bidirectional file transfers
-- QR code pairing
-- Original file quality preservation
-- Real-time transfer progress
-- Device approval
-- File integrity verification
-- Cross-platform support
+For a fresh clone, create the environment first with `python -m venv .venv`.
+
+## Features
+
+- File discovery and metadata from the automatically created `shared/` folder
+- Direct downloads and uploads from paired devices
+- Multiple-file selection, drag-and-drop, and upload progress
+- QR code with the server's LAN address
+- Random pairing code, HTTP-only session cookie and disconnect
+- SHA-256 on demand to compare file integrity
+- Filename validation, no silent replacement, and a 100 MiB upload limit per file
+
+Files in `shared/` are excluded from Git by the existing .gitignore. The server must be left running during transfers. A file upload is staged and published atomically with a hard link, which requires a filesystem that supports hard links (such as NTFS, ext4 or APFS).
+
+## API
+
+| Method | Endpoint | Pairing |
+| --- | --- | --- |
+| GET | /health | No |
+| GET | /connection | No |
+| GET | /qr | No |
+| GET | /session | No |
+| POST | /pair | Pairing code |
+| POST | /disconnect | No |
+| GET | /files | Yes |
+| POST | /upload | Yes |
+| GET | /download/{filename} | Yes |
+| GET | /checksum/{filename} | Yes |
+
+## Tests
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m unittest -v test_local_link
+```
+
+## Limitations
+
+This is a local-network MVP, not a public Internet service. Use sample data on a trusted private network. HTTP is unencrypted and there is no per-device revocation beyond disconnecting the current browser or restarting the server (which invalidates all sessions). Do not enable router port forwarding. Downloads use the browser's native download manager. There is no resumable transfer or automatic device discovery.

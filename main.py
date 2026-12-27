@@ -1,61 +1,211 @@
-from fastapi import FastAPI
-from fastapi.responses import FileResponse
-from pathlib import Path
+"""Local Link: a small, paired file-sharing server for a trusted LAN."""
+import hashlib
+import io
+import ntpath
+import os
+import secrets
+import tempfile
+from contextlib import asynccontextmanager
+from pathlib import Path, PureWindowsPath
 
-app = FastAPI()
+import qrcode
+from qrcode.image.svg import SvgPathImage
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 BASE_DIR = Path(__file__).resolve().parent
 SHARED_DIR = BASE_DIR / "shared"
-
 SHARED_DIR.mkdir(exist_ok=True)
+INCOMING_DIR = SHARED_DIR / ".incoming"
+INCOMING_DIR.mkdir(exist_ok=True)
+MAX_UPLOAD = 100 * 1024 * 1024
+LAN_IP = os.environ.get("LOCAL_LINK_IP", "127.0.0.1")
+PORT = int(os.environ.get("LOCAL_LINK_PORT", "8000"))
+LAN_URL = f"http://{LAN_IP}:{PORT}"
+PAIR_CODE = secrets.token_hex(5).upper()
+SESSION_TOKEN = secrets.token_urlsafe(32)
+COOKIE = "local_link_session"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print(f"\nLocal Link: {LAN_URL}\nPairing code: {PAIR_CODE}\n", flush=True)
+    yield
+
+
+app = FastAPI(title="Local Link", version="0.2.0", lifespan=lifespan)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", LAN_IP])
+
+
+def paired(request: Request):
+    token = request.cookies.get(COOKIE, "")
+    return secrets.compare_digest(token.encode("utf-8"), SESSION_TOKEN.encode("utf-8"))
+
+
+def require_pairing(request: Request):
+    if not paired(request):
+        raise HTTPException(401, "Pair this device first")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    if request.method == "POST":
+        origin = request.headers.get("origin")
+        if origin and origin != f"http://{request.headers.get('host')}":
+            return JSONResponse({"detail": "Cross-origin requests are blocked"}, status_code=403)
+    if request.url.path == "/upload" and request.method == "POST":
+        if not paired(request):
+            return JSONResponse({"detail": "Pair this device first"}, status_code=401)
+        try:
+            length = int(request.headers.get("content-length", ""))
+        except ValueError:
+            return JSONResponse({"detail": "Content-Length is required"}, status_code=411)
+        if length < 0 or length > MAX_UPLOAD + 1024 * 1024:
+            return JSONResponse({"detail": "File is too large (100 MiB limit)"}, status_code=413)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+
+class PairRequest(BaseModel):
+    code: str
 
 
 @app.get("/")
 def home():
-    return {"message": "Local Link is running"}
+    return FileResponse(BASE_DIR / "index.html", media_type="text/html")
 
 
 @app.get("/health")
 def health():
-    return {
-        "application": "Local Link",
-        "status": "online",
-        "version": "0.1.0"
-    }
+    return {"application": "Local Link", "status": "online", "version": "0.2.0"}
 
-@app.get("/files")
-def list_files():
-    files = []
 
-    for file in SHARED_DIR.iterdir():
-        if file.is_file() and not file.is_symlink():
-            files.append({
-                "name": file.name,
-                "extension": file.suffix,
-                "size_bytes": file.stat().st_size
-            })
+@app.get("/connection")
+def connection():
+    return {"url": LAN_URL}
 
-    return {
-        "total_files": len(files),
-        "files": files
-    }
 
-@app.get("/download/{filename}")
-def download_file(filename: str):
+@app.get("/qr")
+def qr():
+    data = io.BytesIO()
+    qrcode.make(LAN_URL, image_factory=SvgPathImage, border=4).save(data)
+    return Response(data.getvalue(), media_type="image/svg+xml")
+
+
+@app.get("/session")
+def session(request: Request):
+    return {"paired": paired(request)}
+
+
+@app.post("/pair")
+def pair(body: PairRequest):
+    code = body.code.strip().upper()
+    if not secrets.compare_digest(code.encode("utf-8"), PAIR_CODE.encode("utf-8")):
+        raise HTTPException(401, "Incorrect pairing code")
+    response = JSONResponse({"paired": True})
+    response.set_cookie(COOKIE, SESSION_TOKEN, httponly=True, samesite="strict")
+    return response
+
+
+@app.post("/disconnect")
+def disconnect():
+    response = JSONResponse({"paired": False})
+    response.delete_cookie(COOKIE)
+    return response
+
+
+def reserved_name(name: str):
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(name)
+    return PureWindowsPath(name).is_reserved()
+
+
+def validate_name(name: str):
+    if (
+        not name or len(name) > 200 or name in {".", ".."}
+        or name.endswith((" ", "."))
+        or any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)
+        or Path(name).name != name
+        or reserved_name(name)
+    ):
+        raise HTTPException(400, "Invalid filename")
+
+
+def get_file(filename: str):
+    validate_name(filename)
     file_path = SHARED_DIR / filename
-
     if (
         file_path.is_symlink()
         or file_path.resolve().parent != SHARED_DIR.resolve()
         or not file_path.is_file()
     ):
-        raise HTTPException(
-            status_code=404,
-            detail="File not found"
-        )
+        raise HTTPException(404, "File not found")
+    return file_path
 
-    return FileResponse(
-        path=file_path,
-        filename=file_path.name,
-        media_type="application/octet-stream"
-    )
+
+@app.get("/files", dependencies=[Depends(require_pairing)])
+def list_files():
+    files = []
+    for file in sorted(SHARED_DIR.iterdir(), key=lambda p: p.name.lower()):
+        if file.is_symlink() or not file.is_file():
+            continue
+        try:
+            validate_name(file.name)
+            if file.resolve().parent != SHARED_DIR.resolve():
+                continue
+            size = file.stat().st_size
+        except (OSError, HTTPException):
+            continue
+        files.append({"name": file.name, "extension": file.suffix, "size_bytes": size})
+    return {"total_files": len(files), "files": files}
+
+
+@app.get("/download/{filename}", dependencies=[Depends(require_pairing)])
+def download_file(filename: str):
+    file_path = get_file(filename)
+    return FileResponse(file_path, filename=file_path.name, media_type="application/octet-stream")
+
+
+@app.get("/checksum/{filename}", dependencies=[Depends(require_pairing)])
+def checksum(filename: str):
+    file_path = get_file(filename)
+    with file_path.open("rb") as handle:
+        digest = hashlib.file_digest(handle, "sha256").hexdigest()
+    return {"name": filename, "sha256": digest}
+
+
+@app.post("/upload", status_code=201, dependencies=[Depends(require_pairing)])
+def upload_file(file: UploadFile = File(...)):
+    filename = file.filename or ""
+    validate_name(filename)
+    target = SHARED_DIR / filename
+    if target.exists() or target.is_symlink():
+        raise HTTPException(409, "A file with that name already exists")
+    temp_path = None
+    size = 0
+    try:
+        with tempfile.NamedTemporaryFile(dir=INCOMING_DIR, delete=False) as output:
+            temp_path = Path(output.name)
+            while chunk := file.file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_UPLOAD:
+                    raise HTTPException(413, "File is too large (100 MiB limit)")
+                output.write(chunk)
+        # Publish only a completed file, without overwriting an existing name.
+        try:
+            os.link(temp_path, target)
+        except FileExistsError:
+            raise HTTPException(409, "A file with that name already exists")
+        return {"name": filename, "size_bytes": size}
+    except OSError as exc:
+        raise HTTPException(507, "Could not save file to shared storage") from exc
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+        file.file.close()
