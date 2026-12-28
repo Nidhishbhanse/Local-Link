@@ -20,6 +20,8 @@ For a fresh clone, create the environment first with `python -m venv .venv`.
 
 - File discovery and metadata from the automatically created `shared/` folder
 - Direct downloads and uploads from paired devices
+- Tracked downloads up to 100 MiB with transfer speed, byte count and ETA, followed by an explicit Save file action
+- Direct browser downloads remain available, including for larger files
 - Multiple-file selection, drag-and-drop, and per-file upload progress with estimated transferred bytes, speed and time remaining
 - Upload completion is confirmed only after the server accepts the file
 - QR code with the server's LAN address
@@ -51,12 +53,13 @@ python -m pip install -r requirements-dev.txt
 python -m unittest -v test_local_link test_start
 ```
 
-For the upload UI regression tests, install Node.js and run:
+For the transfer UI regression tests, install Node.js and run:
 
 ```powershell
 node test_transfer_ui.cjs
+node test_download_ui.cjs
 ```
 
 ## Limitations
 
-This is a local-network MVP, not a public Internet service. Use sample data on a trusted private network. HTTP is unencrypted and there is no per-device revocation beyond disconnecting the current browser or restarting the server (which invalidates all sessions). Do not enable router port forwarding. Upload speed and remaining time are estimates based on browser-reported multipart transfer progress. Downloads use the browser's native download manager. There is no resumable transfer or automatic device discovery.
+This is a local-network MVP, not a public Internet service. Use sample data on a trusted private network. HTTP is unencrypted and there is no per-device revocation beyond disconnecting the current browser or restarting the server (which invalidates all sessions). Do not enable router port forwarding. Upload speed and remaining time are estimates based on browser-reported multipart transfer progress. Tracked downloads buffer up to 100 MiB in browser memory. Select Save file after receiving the complete file; actual disk saving is handled by the browser. Direct download bypasses in-app tracking and uses the browser's native download manager, including for files larger than 100 MiB. Only one tracked transfer runs at a time. A newly tracked download replaces the previous unsaved buffer. There is no resumable transfer or automatic device discovery.
