@@ -9,11 +9,10 @@ From the project folder in PowerShell:
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-ipconfig
-python start.py --ip 192.168.4.49
+python start.py
 ```
 
-Replace the example IP with the current Wi-Fi IPv4 address. Allow access through Windows Firewall on trusted private networks only. Open the URL printed by the server on the laptop and iPad, or scan the displayed QR code. Enter the pairing code printed in the terminal on each device. Press Ctrl+C to stop the server.
+Local Link automatically selects the private IPv4 address used by the system's default route. If a VPN or multiple network adapters select the wrong address, run `ipconfig` and use `python start.py --ip 192.168.4.49` with your actual Wi-Fi IPv4 address. Restart the server when changing networks so the URL and QR code update. Allow access through Windows Firewall on trusted private networks only. Open the URL printed by the server on the laptop and iPad, or scan the displayed QR code. Enter the pairing code printed in the terminal on each device. Press Ctrl+C to stop the server.
 
 For a fresh clone, create the environment first with `python -m venv .venv`.
 
@@ -49,7 +48,7 @@ Files in `shared/` are excluded from Git by the existing .gitignore. The server 
 
 ```powershell
 python -m pip install -r requirements-dev.txt
-python -m unittest -v test_local_link
+python -m unittest -v test_local_link test_start
 ```
 
 For the upload UI regression tests, install Node.js and run:
