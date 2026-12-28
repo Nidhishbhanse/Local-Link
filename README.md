@@ -21,7 +21,8 @@ For a fresh clone, create the environment first with `python -m venv .venv`.
 
 - File discovery and metadata from the automatically created `shared/` folder
 - Direct downloads and uploads from paired devices
-- Multiple-file selection, drag-and-drop, and upload progress
+- Multiple-file selection, drag-and-drop, and per-file upload progress with estimated transferred bytes, speed and time remaining
+- Upload completion is confirmed only after the server accepts the file
 - QR code with the server's LAN address
 - Random pairing code, HTTP-only session cookie and disconnect
 - SHA-256 on demand to compare file integrity
@@ -51,6 +52,12 @@ python -m pip install -r requirements-dev.txt
 python -m unittest -v test_local_link
 ```
 
+For the upload UI regression tests, install Node.js and run:
+
+```powershell
+node test_transfer_ui.cjs
+```
+
 ## Limitations
 
-This is a local-network MVP, not a public Internet service. Use sample data on a trusted private network. HTTP is unencrypted and there is no per-device revocation beyond disconnecting the current browser or restarting the server (which invalidates all sessions). Do not enable router port forwarding. Downloads use the browser's native download manager. There is no resumable transfer or automatic device discovery.
+This is a local-network MVP, not a public Internet service. Use sample data on a trusted private network. HTTP is unencrypted and there is no per-device revocation beyond disconnecting the current browser or restarting the server (which invalidates all sessions). Do not enable router port forwarding. Upload speed and remaining time are estimates based on browser-reported multipart transfer progress. Downloads use the browser's native download manager. There is no resumable transfer or automatic device discovery.
