@@ -209,3 +209,77 @@ def upload_file(file: UploadFile = File(...)):
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
         file.file.close()
+
+
+# File management
+from threading import Lock
+
+file_management_lock = Lock()
+
+
+class RenameRequest(BaseModel):
+    filename: str
+    new_name: str
+
+
+class DeleteRequest(BaseModel):
+    filename: str
+
+
+@app.post("/rename", dependencies=[Depends(require_pairing)])
+def rename_file(body: RenameRequest):
+    validate_name(body.new_name)
+
+    with file_management_lock:
+        source = get_file(body.filename)
+
+        if source.name == body.new_name:
+            return {"name": source.name}
+
+        target = SHARED_DIR / body.new_name
+
+        try:
+            os.link(source, target)
+        except FileExistsError:
+            raise HTTPException(
+                409, "A file with that name already exists"
+            )
+        except OSError as exc:
+            raise HTTPException(409, "Could not rename file") from exc
+
+        try:
+            source.unlink()
+        except OSError as exc:
+            try:
+                target.unlink()
+            except OSError:
+                raise HTTPException(
+                    500, "Both names may remain; check shared folder"
+                )
+            raise HTTPException(409, "Could not rename file") from exc
+
+        return {"name": body.new_name}
+
+
+@app.post("/delete", dependencies=[Depends(require_pairing)])
+def delete_file(body: DeleteRequest):
+    with file_management_lock:
+        source = get_file(body.filename)
+        trash = SHARED_DIR / ".trash"
+
+        try:
+            trash.mkdir(exist_ok=True)
+
+            if trash.is_symlink() or trash.resolve().parent != SHARED_DIR.resolve():
+                raise OSError("Invalid trash directory")
+
+            recovery = Path(tempfile.mkdtemp(dir=trash))
+            source.rename(recovery / source.name)
+
+        except OSError as exc:
+            raise HTTPException(409, "Could not move file to trash") from exc
+
+        return {
+            "name": body.filename,
+            "deleted": True
+        }
