@@ -26,6 +26,22 @@
 <div id="workspace" hidden>
 <section class="panel"><h2>Send files</h2><div class="drop" id="drop"><p>Drop files here or choose files</p><p class="muted">Up to 100 MiB per file</p><button class="primary" id="choose">Choose files</button><input id="picker" type="file" multiple hidden></div><div class="msg" id="transfer" role="status" aria-live="polite"></div><div id="meter" class="transfer-meter" hidden><div class="transfer-heading"><strong id="activeFile"></strong><span id="percent" class="transfer-percent"></span></div><progress id="progress" max="100" aria-label="Current upload progress"></progress><div class="transfer-stats"><span id="bytes"></span><span id="speed"></span><span id="eta"></span></div></div></section>
 <section class="panel"><div class="top"><h2>Shared files <small id="count"></small></h2><button id="refresh">Refresh</button></div><div class="msg" id="fileMessage" role="status" hidden></div><div id="downloadMeter" class="transfer-meter" hidden>
+
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
+  <input id="fileSearch" type="search"
+         placeholder="Search files"
+         aria-label="Search shared files"
+         style="flex:1; min-width:140px; padding:10px; background:var(--bg); color:var(--ink); border:1px solid var(--border)">
+
+  <select id="fileSort" aria-label="Sort shared files"
+          style="padding:10px; border-radius:8px; background:var(--bg); color:var(--ink); border:1px solid var(--border)">
+    <option value="az">Name A–Z</option>
+    <option value="za">Name Z–A</option>
+    <option value="largest">Largest first</option>
+    <option value="smallest">Smallest first</option>
+  </select>
+</div>
+
 <div class="transfer-heading"><strong id="downloadName"></strong><span id="downloadPercent" class="transfer-percent"></span></div>
 <progress id="downloadProgress" max="100" aria-label="Download progress"></progress>
 <div class="transfer-stats"><span id="downloadBytes"></span><span id="downloadSpeed"></span><span id="downloadEta"></span></div>
@@ -46,7 +62,202 @@ async function api(path,options={}){const response=await fetch(path,options);if(
 function message(el,text='',error=false){el.textContent=text;el.classList.toggle('error',error)}
 function formatSize(n){let i=0;const units=['B','KiB','MiB','GiB'];while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(1):n)+' '+units[i]}
 function setPaired(yes){$('pairPanel').hidden=yes;$('workspace').hidden=!yes;$('disconnect').hidden=!yes;$('status').textContent=yes?'● Paired':'● Online · pairing required';if(yes)loadFiles();else clearDownload()}
-async function loadFiles(){try{const data=await api('/files');$('count').textContent='('+data.total_files+')';const list=$('files');list.replaceChildren();$('fileMessage').hidden=true;if(!data.files.length){const li=document.createElement('li');li.className='muted';li.textContent='No files yet. Add files to the shared folder or upload them here.';list.append(li)}for(const f of data.files){const li=document.createElement('li');li.className='file';const icon=document.createElement('div');icon.className='fileicon';icon.textContent=(f.extension.slice(1,4)||'FILE').toUpperCase();const info=document.createElement('div');info.className='fileinfo';const name=document.createElement('strong');name.textContent=f.name;const size=document.createElement('small');size.textContent=formatSize(f.size_bytes);info.append(name,size);const actions=document.createElement('div');actions.className='actions';const dl=document.createElement('a');dl.className='button';dl.href='/download/'+encodeURIComponent(f.name);dl.download=f.name;dl.textContent='Download';if(f.size_bytes<=MAX && typeof ReadableStream!=='undefined' && typeof URL.createObjectURL==='function'){const tracked=document.createElement('button');tracked.textContent='Download';tracked.onclick=()=>downloadTracked(f);actions.append(tracked);dl.textContent='Direct download'}const hash=document.createElement('button');hash.textContent='SHA-256';hash.onclick=async()=>{hash.disabled=true;try{const d=await api('/checksum/'+encodeURIComponent(f.name));let output=li.querySelector('.digest');if(!output){output=document.createElement('div');output.className='digest';li.append(output)}output.textContent=d.sha256}catch(e){message($('fileMessage'),e.message,true);$('fileMessage').hidden=false}finally{hash.disabled=false}};actions.append(dl,hash);li.append(icon,info,actions);list.append(li)}}catch(e){$('fileMessage').hidden=false;message($('fileMessage'),e.message,true)}}
+
+let sharedFiles = [];
+let managingFile = false;
+
+function showFileMessage(text, error = false) {
+  $('fileMessage').hidden = false;
+  message($('fileMessage'), text, error);
+}
+
+async function changeFile(path, body, successMessage) {
+  if (busy || managingFile) {
+    showFileMessage('Finish the current operation first.', true);
+    return;
+  }
+
+  managingFile = true;
+
+  try {
+    await api(path, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+
+    await loadFiles();
+    showFileMessage(successMessage);
+
+  } catch (e) {
+    showFileMessage(e.message, true);
+  } finally {
+    managingFile = false;
+  }
+}
+
+async function loadFiles() {
+  try {
+    const data = await api('/files');
+    sharedFiles = data.files;
+    $('fileMessage').hidden = true;
+    renderFiles();
+  } catch (e) {
+    showFileMessage(e.message, true);
+  }
+}
+
+function renderFiles() {
+  const query = $('fileSearch').value.toLowerCase().trim();
+  const sort = $('fileSort').value;
+
+  const files = sharedFiles.filter(f =>
+    f.name.toLowerCase().includes(query)
+  );
+
+  const byName = (a, b) => a.name.localeCompare(b.name);
+
+  files.sort((a, b) => {
+    if (sort === 'za') return byName(b, a);
+    if (sort === 'largest')
+      return b.size_bytes - a.size_bytes || byName(a, b);
+    if (sort === 'smallest')
+      return a.size_bytes - b.size_bytes || byName(a, b);
+
+    return byName(a, b);
+  });
+
+  $('count').textContent =
+    '(' + files.length + '/' + sharedFiles.length + ')';
+
+  const list = $('files');
+  list.replaceChildren();
+
+  if (!files.length) {
+    const empty = document.createElement('li');
+    empty.className = 'muted';
+    empty.textContent = sharedFiles.length
+      ? 'No matching files.'
+      : 'No shared files yet.';
+
+    list.append(empty);
+  }
+
+  for (const f of files) {
+    const li = document.createElement('li');
+    li.className = 'file';
+
+    const icon = document.createElement('div');
+    icon.className = 'fileicon';
+    icon.textContent =
+      (f.extension.slice(1, 4) || 'FILE').toUpperCase();
+
+    const info = document.createElement('div');
+    info.className = 'fileinfo';
+
+    const name = document.createElement('strong');
+    name.textContent = f.name;
+
+    const size = document.createElement('small');
+    size.textContent = formatSize(f.size_bytes);
+
+    info.append(name, size);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const direct = document.createElement('a');
+    direct.className = 'button';
+    direct.href = '/download/' + encodeURIComponent(f.name);
+    direct.download = f.name;
+    direct.textContent = 'Download';
+
+    if (
+      f.size_bytes <= MAX &&
+      typeof ReadableStream !== 'undefined' &&
+      typeof URL.createObjectURL === 'function'
+    ) {
+      const tracked = document.createElement('button');
+      tracked.textContent = 'Download';
+      tracked.onclick = () => downloadTracked(f);
+      actions.append(tracked);
+
+      direct.textContent = 'Direct download';
+    }
+
+    const hash = document.createElement('button');
+    hash.textContent = 'SHA-256';
+
+    hash.onclick = async () => {
+      hash.disabled = true;
+
+      try {
+        const result = await api(
+          '/checksum/' + encodeURIComponent(f.name)
+        );
+
+        let digest = li.querySelector('.digest');
+
+        if (!digest) {
+          digest = document.createElement('div');
+          digest.className = 'digest';
+          li.append(digest);
+        }
+
+        digest.textContent = result.sha256;
+
+      } catch (e) {
+        showFileMessage(e.message, true);
+      } finally {
+        hash.disabled = false;
+      }
+    };
+
+    const rename = document.createElement('button');
+    rename.textContent = 'Rename';
+
+    rename.onclick = () => {
+      const newName = prompt(
+        'Enter the new filename (include extension):',
+        f.name
+      );
+
+      if (
+        newName === null ||
+        !newName.trim() ||
+        newName === f.name
+      ) return;
+
+      changeFile(
+        '/rename',
+        {filename: f.name, new_name: newName},
+        'File renamed successfully.'
+      );
+    };
+
+    const remove = document.createElement('button');
+    remove.textContent = 'Delete';
+    remove.style.color = 'var(--red)';
+
+    remove.onclick = () => {
+      if (confirm('Move "' + f.name + '" to the server trash?')) {
+        changeFile(
+          '/delete',
+          {filename: f.name},
+          'File moved to trash.'
+        );
+      }
+    };
+
+    actions.append(direct, hash, rename, remove);
+    li.append(icon, info, actions);
+    list.append(li);
+  }
+}
+
+$('fileSearch').oninput = renderFiles;
+$('fileSort').onchange = renderFiles;
+
 $('pairForm').onsubmit=async event=>{event.preventDefault();try{await api('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('code').value})});$('code').value='';setPaired(true)}catch(e){message($('pairMessage'),e.message,true)}};
 $('disconnect').onclick=async()=>{try{await api('/disconnect',{method:'POST'});setPaired(false);message($('pairMessage'),'Disconnected.')}catch(e){alert(e.message)}};
 $('refresh').onclick=loadFiles;
