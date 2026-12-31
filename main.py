@@ -14,6 +14,8 @@ from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from datetime import datetime, timezone
+from threading import Lock
 
 BASE_DIR = Path(__file__).resolve().parent
 SHARED_DIR = BASE_DIR / "shared"
@@ -25,7 +27,8 @@ LAN_IP = os.environ.get("LOCAL_LINK_IP", "127.0.0.1")
 PORT = int(os.environ.get("LOCAL_LINK_PORT", "8000"))
 LAN_URL = f"http://{LAN_IP}:{PORT}"
 PAIR_CODE = secrets.token_hex(5).upper()
-SESSION_TOKEN = secrets.token_urlsafe(32)
+SESSIONS = {}
+SESSION_LOCK = Lock()
 COOKIE = "local_link_session"
 
 
@@ -41,7 +44,18 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 
 def paired(request: Request):
     token = request.cookies.get(COOKIE, "")
-    return secrets.compare_digest(token.encode("utf-8"), SESSION_TOKEN.encode("utf-8"))
+
+    with SESSION_LOCK:
+        device = SESSIONS.get(token)
+
+        if device is None:
+            return False
+
+        device["last_seen"] = datetime.now(
+            timezone.utc
+        ).isoformat()
+
+        return True
 
 
 def require_pairing(request: Request):
@@ -74,7 +88,7 @@ async def security_headers(request: Request, call_next):
 
 class PairRequest(BaseModel):
     code: str
-
+    device_name: str = "Unknown device"
 
 @app.get("/")
 def home():
@@ -103,22 +117,59 @@ def session(request: Request):
     return {"paired": paired(request)}
 
 
+
 @app.post("/pair")
-def pair(body: PairRequest):
+def pair(body: PairRequest, request: Request):
     code = body.code.strip().upper()
-    if not secrets.compare_digest(code.encode("utf-8"), PAIR_CODE.encode("utf-8")):
+
+    if not secrets.compare_digest(
+        code.encode("utf-8"),
+        PAIR_CODE.encode("utf-8")
+    ):
         raise HTTPException(401, "Incorrect pairing code")
-    response = JSONResponse({"paired": True})
-    response.set_cookie(COOKIE, SESSION_TOKEN, httponly=True, samesite="strict")
+
+    token = secrets.token_urlsafe(32)
+    device_id = secrets.token_hex(8)
+    now = datetime.now(timezone.utc).isoformat()
+
+    with SESSION_LOCK:
+        old_token = request.cookies.get(COOKIE, "")
+        SESSIONS.pop(old_token, None)
+
+        SESSIONS[token] = {
+            "id": device_id,
+            "name": body.device_name.strip()[:80] or "Unknown device",
+            "ip": request.client.host if request.client else "Unknown",
+            "connected_at": now,
+            "last_seen": now
+        }
+
+    response = JSONResponse({
+        "paired": True,
+        "device_id": device_id
+    })
+
+    response.set_cookie(
+        COOKIE,
+        token,
+        httponly=True,
+        samesite="strict"
+    )
+
     return response
 
 
 @app.post("/disconnect")
-def disconnect():
+def disconnect(request: Request):
+    token = request.cookies.get(COOKIE, "")
+
+    with SESSION_LOCK:
+        SESSIONS.pop(token, None)
+
     response = JSONResponse({"paired": False})
     response.delete_cookie(COOKIE)
-    return response
 
+    return response
 
 def reserved_name(name: str):
     if hasattr(ntpath, "isreserved"):
