@@ -1,416 +1,1490 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Local Link</title>
+
 <style>
-:root{color-scheme:dark;--bg:#101317;--panel:#171c22;--border:#2c333b;--ink:#f0f4f7;--muted:#a5b1bd;--green:#66d6a3;--blue:#83b4f7;--red:#ff9c9c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1050px;margin:auto;padding:36px 20px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.logo{border:1px solid var(--green);color:var(--green);border-radius:10px;padding:8px 11px;font:700 19px ui-monospace,monospace}h1{margin:0;font-size:25px;letter-spacing:-.05em}h2{font-size:19px;margin:0 0 12px}.muted,small{color:var(--muted)}.status{color:var(--green);font-size:13px}.grid{display:grid;grid-template-columns:1fr 300px;gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px}.panel p{margin:0 0 16px}.qr{width:174px;max-width:100%;background:#fff;border-radius:7px;padding:7px;margin:10px auto;display:block}.url{font:12px ui-monospace,monospace;overflow-wrap:anywhere;text-align:center;color:var(--blue)}button,.button,input{font:inherit;border-radius:8px}button,.button{border:1px solid var(--border);padding:10px 14px;cursor:pointer;background:#242d37;color:var(--ink);text-decoration:none;display:inline-block}button:hover,.button:hover{border-color:var(--blue)}button:disabled{opacity:.5;cursor:not-allowed}button.primary,.button.primary{background:var(--green);color:#0e261a;border:0;font-weight:650}input[type=text]{padding:12px 13px;background:var(--bg);border:1px solid var(--border);color:var(--ink);width:100%;letter-spacing:.12em;font-family:ui-monospace,monospace;margin-bottom:10px}input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.drop{border:1px dashed #53626d;border-radius:10px;text-align:center;padding:26px 12px;transition:.15s}.drop.drag{border-color:var(--green);background:#1c3329}.drop p{margin:0 0 10px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.top h2{margin:0}.filelist{list-style:none;padding:0;margin:16px 0 0}.file{border-top:1px solid var(--border);display:flex;gap:12px;padding:13px 0;align-items:center;flex-wrap:wrap}.fileicon{width:38px;height:38px;border-radius:8px;background:#26313e;color:var(--blue);font:700 13px ui-monospace,monospace;display:grid;place-items:center;flex-shrink:0}.fileinfo{flex:1;min-width:140px;overflow-wrap:anywhere}.fileinfo strong{display:block;font-size:14px}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions>*{padding:7px 10px;font-size:13px}.digest{width:100%;font:11px ui-monospace,monospace;overflow-wrap:anywhere;color:var(--muted)}.msg{min-height:24px;margin-top:12px;color:var(--muted);overflow-wrap:anywhere}.error{color:var(--red)}progress{width:100%;accent-color:var(--green);height:11px;margin-top:8px}[hidden]{display:none!important}footer{font-size:12px;color:var(--muted);margin-top:10px} @media(max-width:690px){main{padding:22px 16px}.grid{grid-template-columns:1fr}.panel{padding:17px}.fileinfo{min-width:100px}.qr{width:130px}}
+:root {
+    color-scheme: dark;
+    --bg: #101317;
+    --panel: #171c22;
+    --border: #2c333b;
+    --ink: #f0f4f7;
+    --muted: #a5b1bd;
+    --green: #66d6a3;
+    --blue: #83b4f7;
+    --red: #ff9c9c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+}
+
+main {
+    max-width: 1050px;
+    margin: auto;
+    padding: 36px 20px 56px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    border: 1px solid var(--green);
+    color: var(--green);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font: 700 19px ui-monospace, monospace;
+}
+
+h1 {
+    margin: 0;
+    font-size: 25px;
+    letter-spacing: -.05em;
+}
+
+h2 {
+    font-size: 19px;
+    margin: 0 0 12px;
+}
+
+.muted, small {
+    color: var(--muted);
+}
+
+.status {
+    color: var(--green);
+    font-size: 13px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 16px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+}
+
+.panel p {
+    margin: 0 0 16px;
+}
+
+.qr {
+    width: 174px;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 7px;
+    padding: 7px;
+    margin: 10px auto;
+    display: block;
+}
+
+.url {
+    font: 12px ui-monospace, monospace;
+    overflow-wrap: anywhere;
+    text-align: center;
+    color: var(--blue);
+}
+
+button, .button, input {
+    font: inherit;
+    border-radius: 8px;
+}
+
+button, .button {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    cursor: pointer;
+    background: #242d37;
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-block;
+}
+
+button:hover, .button:hover {
+    border-color: var(--blue);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+button.primary, .button.primary {
+    background: var(--green);
+    color: #0e261a;
+    border: 0;
+    font-weight: 650;
+}
+
+input[type=text] {
+    padding: 12px 13px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    width: 100%;
+    letter-spacing: .12em;
+    font-family: ui-monospace, monospace;
+    margin-bottom: 10px;
+}
+
+#deviceName {
+    letter-spacing: normal;
+}
+
+input:focus, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.drop {
+    border: 1px dashed #53626d;
+    border-radius: 10px;
+    text-align: center;
+    padding: 26px 12px;
+    transition: .15s;
+}
+
+.drop.drag {
+    border-color: var(--green);
+    background: #1c3329;
+}
+
+.drop p {
+    margin: 0 0 10px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.top h2 {
+    margin: 0;
+}
+
+.filelist {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+}
+
+.file {
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    padding: 13px 0;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.fileicon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: #26313e;
+    color: var(--blue);
+    font: 700 13px ui-monospace, monospace;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.fileinfo {
+    flex: 1;
+    min-width: 140px;
+    overflow-wrap: anywhere;
+}
+
+.fileinfo strong {
+    display: block;
+    font-size: 14px;
+}
+
+.actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.actions > * {
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+.digest {
+    width: 100%;
+    font: 11px ui-monospace, monospace;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+}
+
+.msg {
+    min-height: 24px;
+    margin-top: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: var(--red);
+}
+
+progress {
+    width: 100%;
+    accent-color: var(--green);
+    height: 11px;
+    margin-top: 8px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+footer {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
 /* Transfer telemetry */
-.transfer-meter{margin-top:12px;border:1px solid var(--border);border-radius:10px;padding:13px;background:var(--bg)}
-.transfer-heading,.transfer-stats{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.transfer-heading strong{overflow-wrap:anywhere;min-width:0}
-.transfer-stats{font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
-.transfer-percent{color:var(--green);font-variant-numeric:tabular-nums}
+
+.transfer-meter {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    background: var(--bg);
+}
+
+.transfer-heading,
+.transfer-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.transfer-heading strong {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.transfer-stats {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.transfer-percent {
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+}
+
+/* File management controls */
+
+.file-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+#fileSearch {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+}
+
+#fileSort {
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+}
+
+@media (max-width: 690px) {
+    main {
+        padding: 22px 16px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .fileinfo {
+        min-width: 100px;
+    }
+
+    .qr {
+        width: 130px;
+    }
+}
 </style>
 </head>
-<body><main>
-<header><div class="brand"><div class="logo" aria-hidden="true">LL</div><div><h1>Local Link</h1><small>Private network file transfer</small></div></div><span class="status" id="status">Checking connection…</span></header>
-<div class="grid">
-<div>
-<section class="panel" id="pairPanel">
-<h2>Pair this device</h2><p class="muted">Enter the pairing code shown in your laptop's terminal.</p>
-<form id="pairForm"><label for="code" class="muted">Pairing code</label><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required placeholder="XXXXXXXXXX"><button class="primary" type="submit">Connect</button></form><div id="pairMessage" class="msg" role="status"></div>
-</section>
-<div id="workspace" hidden>
-<section class="panel"><h2>Send files</h2><div class="drop" id="drop"><p>Drop files here or choose files</p><p class="muted">Up to 100 MiB per file</p><button class="primary" id="choose">Choose files</button><input id="picker" type="file" multiple hidden></div><div class="msg" id="transfer" role="status" aria-live="polite"></div><div id="meter" class="transfer-meter" hidden><div class="transfer-heading"><strong id="activeFile"></strong><span id="percent" class="transfer-percent"></span></div><progress id="progress" max="100" aria-label="Current upload progress"></progress><div class="transfer-stats"><span id="bytes"></span><span id="speed"></span><span id="eta"></span></div></div></section>
-<section class="panel"><div class="top"><h2>Shared files <small id="count"></small></h2><button id="refresh">Refresh</button></div><div class="msg" id="fileMessage" role="status" hidden></div><div id="downloadMeter" class="transfer-meter" hidden>
 
-<div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px">
-  <input id="fileSearch" type="search"
-         placeholder="Search files"
-         aria-label="Search shared files"
-         style="flex:1; min-width:140px; padding:10px; background:var(--bg); color:var(--ink); border:1px solid var(--border)">
+<body>
+<main>
 
-  <select id="fileSort" aria-label="Sort shared files"
-          style="padding:10px; border-radius:8px; background:var(--bg); color:var(--ink); border:1px solid var(--border)">
-    <option value="az">Name A–Z</option>
-    <option value="za">Name Z–A</option>
-    <option value="largest">Largest first</option>
-    <option value="smallest">Smallest first</option>
-  </select>
-</div>
+    <header>
+        <div class="brand">
+            <div class="logo" aria-hidden="true">LL</div>
+            <div>
+                <h1>Local Link</h1>
+                <small>Private network file transfer</small>
+            </div>
+        </div>
 
-<div class="transfer-heading"><strong id="downloadName"></strong><span id="downloadPercent" class="transfer-percent"></span></div>
-<progress id="downloadProgress" max="100" aria-label="Download progress"></progress>
-<div class="transfer-stats"><span id="downloadBytes"></span><span id="downloadSpeed"></span><span id="downloadEta"></span></div>
-<div id="downloadMessage" class="msg" role="status"></div>
-<a id="saveDownload" class="button primary" hidden>Save file</a>
-</div><ul id="files" class="filelist"></ul></section>
-</div>
-</div>
-<aside><section class="panel"><h2>Connect another device</h2><p class="muted">Scan with a phone or tablet on the same Wi-Fi.</p><img class="qr" src="/qr" alt="QR code for this Local Link server"><p class="url" id="url"></p><button id="disconnect" hidden>Disconnect this device</button></section><footer>Use on a trusted private network. Pairing helps restrict access, but HTTP traffic is unencrypted.</footer></aside>
-</div>
+        <span class="status" id="status">
+            Checking connection…
+        </span>
+    </header>
+
+    <div class="grid">
+        <div>
+
+            <!-- Device pairing -->
+
+            <section class="panel" id="pairPanel">
+                <h2>Pair this device</h2>
+
+                <p class="muted">
+                    Enter a device name and the pairing code
+                    shown in your laptop's terminal.
+                </p>
+
+                <form id="pairForm">
+
+                    <label for="deviceName" class="muted">
+                        Device name
+                    </label>
+
+                    <input
+                        id="deviceName"
+                        type="text"
+                        maxlength="80"
+                        autocomplete="off"
+                        required
+                        placeholder="e.g. My iPad"
+                    >
+
+                    <label for="code" class="muted">
+                        Pairing code
+                    </label>
+
+                    <input
+                        id="code"
+                        type="text"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                        maxlength="20"
+                        required
+                        placeholder="XXXXXXXXXX"
+                    >
+
+                    <button class="primary" type="submit">
+                        Connect
+                    </button>
+
+                </form>
+
+                <div
+                    id="pairMessage"
+                    class="msg"
+                    role="status"
+                ></div>
+
+            </section>
+
+            <div id="workspace" hidden>
+
+                <!-- File upload -->
+
+                <section class="panel">
+                    <h2>Send files</h2>
+
+                    <div class="drop" id="drop">
+                        <p>Drop files here or choose files</p>
+                        <p class="muted">Up to 100 MiB per file</p>
+
+                        <button class="primary" id="choose">
+                            Choose files
+                        </button>
+
+                        <input
+                            id="picker"
+                            type="file"
+                            multiple
+                            hidden
+                        >
+                    </div>
+
+                    <div
+                        class="msg"
+                        id="transfer"
+                        role="status"
+                        aria-live="polite"
+                    ></div>
+
+                    <div
+                        id="meter"
+                        class="transfer-meter"
+                        hidden
+                    >
+                        <div class="transfer-heading">
+                            <strong id="activeFile"></strong>
+                            <span
+                                id="percent"
+                                class="transfer-percent"
+                            ></span>
+                        </div>
+
+                        <progress
+                            id="progress"
+                            max="100"
+                            aria-label="Current upload progress"
+                        ></progress>
+
+                        <div class="transfer-stats">
+                            <span id="bytes"></span>
+                            <span id="speed"></span>
+                            <span id="eta"></span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- Shared files -->
+
+                <section class="panel">
+
+                    <div class="top">
+                        <h2>
+                            Shared files
+                            <small id="count"></small>
+                        </h2>
+
+                        <button id="refresh">Refresh</button>
+                    </div>
+
+                    <!-- Search and sorting -->
+
+                    <div class="file-controls">
+
+                        <input
+                            id="fileSearch"
+                            type="search"
+                            placeholder="Search files"
+                            aria-label="Search shared files"
+                        >
+
+                        <select
+                            id="fileSort"
+                            aria-label="Sort shared files"
+                        >
+                            <option value="az">Name A–Z</option>
+                            <option value="za">Name Z–A</option>
+                            <option value="largest">Largest first</option>
+                            <option value="smallest">Smallest first</option>
+                        </select>
+
+                    </div>
+
+                    <div
+                        class="msg"
+                        id="fileMessage"
+                        role="status"
+                        hidden
+                    ></div>
+
+                    <!-- Download progress -->
+
+                    <div
+                        id="downloadMeter"
+                        class="transfer-meter"
+                        hidden
+                    >
+                        <div class="transfer-heading">
+                            <strong id="downloadName"></strong>
+                            <span
+                                id="downloadPercent"
+                                class="transfer-percent"
+                            ></span>
+                        </div>
+
+                        <progress
+                            id="downloadProgress"
+                            max="100"
+                            aria-label="Download progress"
+                        ></progress>
+
+                        <div class="transfer-stats">
+                            <span id="downloadBytes"></span>
+                            <span id="downloadSpeed"></span>
+                            <span id="downloadEta"></span>
+                        </div>
+
+                        <div
+                            id="downloadMessage"
+                            class="msg"
+                            role="status"
+                        ></div>
+
+                        <a
+                            id="saveDownload"
+                            class="button primary"
+                            hidden
+                        >
+                            Save file
+                        </a>
+                    </div>
+
+                    <ul id="files" class="filelist"></ul>
+
+                </section>
+
+            </div>
+        </div>
+
+        <!-- Connection information -->
+
+        <aside>
+            <section class="panel">
+                <h2>Connect another device</h2>
+
+                <p class="muted">
+                    Scan with a phone or tablet on the same Wi-Fi.
+                </p>
+
+                <img
+                    class="qr"
+                    src="/qr"
+                    alt="QR code for this Local Link server"
+                >
+
+                <p class="url" id="url"></p>
+
+                <button id="disconnect" hidden>
+                    Disconnect this device
+                </button>
+            </section>
+
+            <footer>
+                Use on a trusted private network.
+                Pairing helps restrict access,
+                but HTTP traffic is unencrypted.
+            </footer>
+        </aside>
+
+    </div>
 </main>
-<script>
-const $=id=>document.getElementById(id);
-const MAX=100*1024*1024;
-let busy=false;
-let downloadUrl=null;
-async function api(path,options={}){const response=await fetch(path,options);if(!response.ok){let detail;try{detail=(await response.json()).detail}catch{}throw new Error(typeof detail==='string'?detail:'Request failed ('+response.status+')')}return response.json()}
-function message(el,text='',error=false){el.textContent=text;el.classList.toggle('error',error)}
-function formatSize(n){let i=0;const units=['B','KiB','MiB','GiB'];while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(1):n)+' '+units[i]}
-function setPaired(yes){$('pairPanel').hidden=yes;$('workspace').hidden=!yes;$('disconnect').hidden=!yes;$('status').textContent=yes?'● Paired':'● Online · pairing required';if(yes)loadFiles();else clearDownload()}
 
+<script>
+
+// Application state
+
+const $ = id => document.getElementById(id);
+const MAX = 100 * 1024 * 1024;
+
+let busy = false;
+let downloadUrl = null;
 let sharedFiles = [];
 let managingFile = false;
 
-function showFileMessage(text, error = false) {
-  $('fileMessage').hidden = false;
-  message($('fileMessage'), text, error);
-}
 
-async function changeFile(path, body, successMessage) {
-  if (busy || managingFile) {
-    showFileMessage('Finish the current operation first.', true);
-    return;
-  }
+// API communication
 
-  managingFile = true;
+async function api(path, options = {}) {
+    const response = await fetch(path, options);
 
-  try {
-    await api(path, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body)
-    });
+    if (!response.ok) {
+        let detail;
 
-    await loadFiles();
-    showFileMessage(successMessage);
+        try {
+            detail = (await response.json()).detail;
+        } catch {}
 
-  } catch (e) {
-    showFileMessage(e.message, true);
-  } finally {
-    managingFile = false;
-  }
-}
-
-async function loadFiles() {
-  try {
-    const data = await api('/files');
-    sharedFiles = data.files;
-    $('fileMessage').hidden = true;
-    renderFiles();
-  } catch (e) {
-    showFileMessage(e.message, true);
-  }
-}
-
-function renderFiles() {
-  const query = $('fileSearch').value.toLowerCase().trim();
-  const sort = $('fileSort').value;
-
-  const files = sharedFiles.filter(f =>
-    f.name.toLowerCase().includes(query)
-  );
-
-  const byName = (a, b) => a.name.localeCompare(b.name);
-
-  files.sort((a, b) => {
-    if (sort === 'za') return byName(b, a);
-    if (sort === 'largest')
-      return b.size_bytes - a.size_bytes || byName(a, b);
-    if (sort === 'smallest')
-      return a.size_bytes - b.size_bytes || byName(a, b);
-
-    return byName(a, b);
-  });
-
-  $('count').textContent =
-    '(' + files.length + '/' + sharedFiles.length + ')';
-
-  const list = $('files');
-  list.replaceChildren();
-
-  if (!files.length) {
-    const empty = document.createElement('li');
-    empty.className = 'muted';
-    empty.textContent = sharedFiles.length
-      ? 'No matching files.'
-      : 'No shared files yet.';
-
-    list.append(empty);
-  }
-
-  for (const f of files) {
-    const li = document.createElement('li');
-    li.className = 'file';
-
-    const icon = document.createElement('div');
-    icon.className = 'fileicon';
-    icon.textContent =
-      (f.extension.slice(1, 4) || 'FILE').toUpperCase();
-
-    const info = document.createElement('div');
-    info.className = 'fileinfo';
-
-    const name = document.createElement('strong');
-    name.textContent = f.name;
-
-    const size = document.createElement('small');
-    size.textContent = formatSize(f.size_bytes);
-
-    info.append(name, size);
-
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-
-    const direct = document.createElement('a');
-    direct.className = 'button';
-    direct.href = '/download/' + encodeURIComponent(f.name);
-    direct.download = f.name;
-    direct.textContent = 'Download';
-
-    if (
-      f.size_bytes <= MAX &&
-      typeof ReadableStream !== 'undefined' &&
-      typeof URL.createObjectURL === 'function'
-    ) {
-      const tracked = document.createElement('button');
-      tracked.textContent = 'Download';
-      tracked.onclick = () => downloadTracked(f);
-      actions.append(tracked);
-
-      direct.textContent = 'Direct download';
+        throw new Error(
+            typeof detail === 'string'
+                ? detail
+                : 'Request failed (' + response.status + ')'
+        );
     }
 
-    const hash = document.createElement('button');
-    hash.textContent = 'SHA-256';
+    return response.json();
+}
 
-    hash.onclick = async () => {
-      hash.disabled = true;
 
-      try {
-        const result = await api(
-          '/checksum/' + encodeURIComponent(f.name)
+// Status messages
+
+function message(el, text = '', error = false) {
+    el.textContent = text;
+    el.classList.toggle('error', error);
+}
+
+
+// File size formatting
+
+function formatSize(n) {
+    let i = 0;
+    const units = ['B', 'KiB', 'MiB', 'GiB'];
+
+    while (n >= 1024 && i < 3) {
+        n /= 1024;
+        i++;
+    }
+
+    return (i ? n.toFixed(1) : n) + ' ' + units[i];
+}
+
+
+// Pairing state
+
+function setPaired(yes) {
+    $('pairPanel').hidden = yes;
+    $('workspace').hidden = !yes;
+    $('disconnect').hidden = !yes;
+
+    $('status').textContent = yes
+        ? '● Paired'
+        : '● Online · pairing required';
+
+    if (yes) {
+        loadFiles();
+    } else {
+        clearDownload();
+    }
+}
+
+
+// Device pairing
+
+$('pairForm').onsubmit = async event => {
+    event.preventDefault();
+
+    const deviceName = $('deviceName').value.trim();
+    const pairingCode = $('code').value.trim();
+
+    if (!deviceName) {
+        message(
+            $('pairMessage'),
+            'Please enter a device name.',
+            true
         );
+        return;
+    }
 
-        let digest = li.querySelector('.digest');
+    try {
+        await api('/pair', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                code: pairingCode,
+                device_name: deviceName
+            })
+        });
 
-        if (!digest) {
-          digest = document.createElement('div');
-          digest.className = 'digest';
-          li.append(digest);
+        $('code').value = '';
+        message($('pairMessage'), '');
+        setPaired(true);
+
+    } catch (e) {
+        message($('pairMessage'), e.message, true);
+    }
+};
+
+
+// Device disconnection
+
+$('disconnect').onclick = async () => {
+    try {
+        await api('/disconnect', {
+            method: 'POST'
+        });
+
+        setPaired(false);
+        message($('pairMessage'), 'Disconnected.');
+
+    } catch (e) {
+        alert(e.message);
+    }
+};
+
+
+// File management
+
+function showFileMessage(text, error = false) {
+    $('fileMessage').hidden = false;
+    message($('fileMessage'), text, error);
+}
+
+
+async function changeFile(path, body, successMessage) {
+    if (busy || managingFile) {
+        showFileMessage(
+            'Finish the current operation first.',
+            true
+        );
+        return;
+    }
+
+    managingFile = true;
+
+    try {
+        await api(path, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+        });
+
+        await loadFiles();
+        showFileMessage(successMessage);
+
+    } catch (e) {
+        showFileMessage(e.message, true);
+
+    } finally {
+        managingFile = false;
+    }
+}
+
+
+// Load shared files
+
+async function loadFiles() {
+    try {
+        const data = await api('/files');
+
+        sharedFiles = data.files;
+        $('fileMessage').hidden = true;
+
+        renderFiles();
+
+    } catch (e) {
+        showFileMessage(e.message, true);
+    }
+}
+
+
+// Search, sorting and rendering
+
+function renderFiles() {
+    const query = $('fileSearch').value.toLowerCase().trim();
+    const sort = $('fileSort').value;
+
+    const files = sharedFiles.filter(f =>
+        f.name.toLowerCase().includes(query)
+    );
+
+    const byName = (a, b) =>
+        a.name.localeCompare(b.name);
+
+    files.sort((a, b) => {
+        if (sort === 'za') {
+            return byName(b, a);
         }
 
-        digest.textContent = result.sha256;
+        if (sort === 'largest') {
+            return b.size_bytes - a.size_bytes || byName(a, b);
+        }
 
-      } catch (e) {
-        showFileMessage(e.message, true);
-      } finally {
-        hash.disabled = false;
-      }
-    };
+        if (sort === 'smallest') {
+            return a.size_bytes - b.size_bytes || byName(a, b);
+        }
 
-    const rename = document.createElement('button');
-    rename.textContent = 'Rename';
+        return byName(a, b);
+    });
 
-    rename.onclick = () => {
-      const newName = prompt(
-        'Enter the new filename (include extension):',
-        f.name
-      );
+    $('count').textContent =
+        '(' + files.length + '/' + sharedFiles.length + ')';
 
-      if (
-        newName === null ||
-        !newName.trim() ||
-        newName === f.name
-      ) return;
+    const list = $('files');
+    list.replaceChildren();
 
-      changeFile(
-        '/rename',
-        {filename: f.name, new_name: newName},
-        'File renamed successfully.'
-      );
-    };
+    if (!files.length) {
+        const empty = document.createElement('li');
 
-    const remove = document.createElement('button');
-    remove.textContent = 'Delete';
-    remove.style.color = 'var(--red)';
+        empty.className = 'muted';
+        empty.textContent = sharedFiles.length
+            ? 'No matching files.'
+            : 'No shared files yet.';
 
-    remove.onclick = () => {
-      if (confirm('Move "' + f.name + '" to the server trash?')) {
-        changeFile(
-          '/delete',
-          {filename: f.name},
-          'File moved to trash.'
-        );
-      }
-    };
+        list.append(empty);
+    }
 
-    actions.append(direct, hash, rename, remove);
-    li.append(icon, info, actions);
-    list.append(li);
-  }
+    for (const f of files) {
+
+        const li = document.createElement('li');
+        li.className = 'file';
+
+        const icon = document.createElement('div');
+        icon.className = 'fileicon';
+
+        icon.textContent =
+            (f.extension.slice(1, 4) || 'FILE').toUpperCase();
+
+        const info = document.createElement('div');
+        info.className = 'fileinfo';
+
+        const name = document.createElement('strong');
+        name.textContent = f.name;
+
+        const size = document.createElement('small');
+        size.textContent = formatSize(f.size_bytes);
+
+        info.append(name, size);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        // Direct download
+
+        const direct = document.createElement('a');
+
+        direct.className = 'button';
+        direct.href = '/download/' + encodeURIComponent(f.name);
+        direct.download = f.name;
+        direct.textContent = 'Download';
+
+        // Tracked download
+
+        if (
+            f.size_bytes <= MAX &&
+            typeof ReadableStream !== 'undefined' &&
+            typeof URL.createObjectURL === 'function'
+        ) {
+            const tracked = document.createElement('button');
+
+            tracked.textContent = 'Download';
+            tracked.onclick = () => downloadTracked(f);
+
+            actions.append(tracked);
+
+            direct.textContent = 'Direct download';
+        }
+
+        // SHA-256 verification
+
+        const hash = document.createElement('button');
+        hash.textContent = 'SHA-256';
+
+        hash.onclick = async () => {
+            hash.disabled = true;
+
+            try {
+                const result = await api(
+                    '/checksum/' + encodeURIComponent(f.name)
+                );
+
+                let digest = li.querySelector('.digest');
+
+                if (!digest) {
+                    digest = document.createElement('div');
+                    digest.className = 'digest';
+                    li.append(digest);
+                }
+
+                digest.textContent = result.sha256;
+
+            } catch (e) {
+                showFileMessage(e.message, true);
+
+            } finally {
+                hash.disabled = false;
+            }
+        };
+
+        // Rename
+
+        const rename = document.createElement('button');
+        rename.textContent = 'Rename';
+
+        rename.onclick = () => {
+            const newName = prompt(
+                'Enter the new filename (include extension):',
+                f.name
+            );
+
+            if (
+                newName === null ||
+                !newName.trim() ||
+                newName === f.name
+            ) {
+                return;
+            }
+
+            changeFile(
+                '/rename',
+                {
+                    filename: f.name,
+                    new_name: newName
+                },
+                'File renamed successfully.'
+            );
+        };
+
+        // Recoverable deletion
+
+        const remove = document.createElement('button');
+
+        remove.textContent = 'Delete';
+        remove.style.color = 'var(--red)';
+
+        remove.onclick = () => {
+            if (
+                confirm(
+                    'Move "' + f.name + '" to the server trash?'
+                )
+            ) {
+                changeFile(
+                    '/delete',
+                    { filename: f.name },
+                    'File moved to trash.'
+                );
+            }
+        };
+
+        actions.append(direct, hash, rename, remove);
+        li.append(icon, info, actions);
+        list.append(li);
+    }
 }
+
 
 $('fileSearch').oninput = renderFiles;
 $('fileSort').onchange = renderFiles;
+$('refresh').onclick = loadFiles;
 
-$('pairForm').onsubmit=async event=>{event.preventDefault();try{await api('/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('code').value})});$('code').value='';setPaired(true)}catch(e){message($('pairMessage'),e.message,true)}};
-$('disconnect').onclick=async()=>{try{await api('/disconnect',{method:'POST'});setPaired(false);message($('pairMessage'),'Disconnected.')}catch(e){alert(e.message)}};
-$('refresh').onclick=loadFiles;
-function formatDuration(seconds){
-  if(!Number.isFinite(seconds)||seconds<0)return 'Estimating…';
-  const s=Math.ceil(seconds), m=Math.floor(s/60), h=Math.floor(m/60);
-  return h?h+'h '+m%60+'m':m?m+'m '+s%60+'s':s+'s';
-}
-function clearDownload(){
-  if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=null}
-  $('saveDownload').hidden=true;
-  $('saveDownload').removeAttribute('href');
-  $('downloadMeter').hidden=true;
-}
-function renderDownload(loaded,total,rate){
-  if(total===null){
-    $('downloadProgress').removeAttribute('value');
-    $('downloadPercent').textContent='Receiving…';
-  }else{
-    const p=total===0?100:Math.min(100,Math.floor(loaded/total*100));
-    $('downloadProgress').value=p;
-    $('downloadPercent').textContent=p+'%';
-  }
-  $('downloadBytes').textContent=formatSize(loaded)+(total===null?'':' / '+formatSize(total));
-  $('downloadSpeed').textContent=rate>0?formatSize(rate)+'/s':'Measuring…';
-  $('downloadEta').textContent=total!==null&&rate>0?formatDuration(Math.max(0,total-loaded)/rate)+' remaining':'Estimating…';
-}
-async function downloadTracked(file){
-  if(busy){message($('fileMessage'),'Finish the current transfer first.',true);$('fileMessage').hidden=false;return}
-  busy=true;$('choose').disabled=true;$('disconnect').disabled=true;
-  clearDownload();
-  $('downloadMeter').hidden=false;$('downloadName').textContent=file.name;
-  renderDownload(0,null,0);message($('downloadMessage'),'Connecting…');
-  let reader;
-  try{
-    const response=await fetch('/download/'+encodeURIComponent(file.name));
-    if(!response.ok)throw new Error('Download failed ('+response.status+'). Try Direct download or refresh the file list.');
-    const raw=response.headers.get('content-length');
-    const total=raw!==null&&/^\d+$/.test(raw)?Number(raw):null;
-    if(total!==null && (!Number.isSafeInteger(total)||total>MAX)){
-      if(response.body)await response.body.cancel();
-      throw new Error('File exceeds the 100 MiB tracked-download limit. Use Direct download.');
+
+// Duration formatting
+
+function formatDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) {
+        return 'Estimating…';
     }
-    if(!response.body||!response.body.getReader)throw new Error('Tracked downloads are unavailable in this browser. Use Direct download.');
-    reader=response.body.getReader();
-    let chunks=[],loaded=0,rate=0,lastLoaded=0,lastTime=performance.now();
-    renderDownload(0,total,0);message($('downloadMessage'),'Receiving file…');
-    while(true){
-      const {done,value}=await reader.read();
-      if(done)break;
-      loaded+=value.byteLength;
-      if(loaded>MAX){await reader.cancel();throw new Error('File exceeds the 100 MiB tracked-download limit. Use Direct download.')}
-      chunks.push(value);
-      const now=performance.now(), elapsed=(now-lastTime)/1000;
-      if(elapsed>=.25){
-        const sample=(loaded-lastLoaded)/elapsed;
-        rate=rate ? .65*rate+.35*sample : sample;
-        lastTime=now;lastLoaded=loaded;
-        renderDownload(loaded,total,rate);
-      }
+
+    const s = Math.ceil(seconds);
+    const m = Math.floor(s / 60);
+    const h = Math.floor(m / 60);
+
+    return h
+        ? h + 'h ' + m % 60 + 'm'
+        : m
+            ? m + 'm ' + s % 60 + 's'
+            : s + 's';
+}
+
+
+// Clear previous download
+
+function clearDownload() {
+    if (downloadUrl) {
+        URL.revokeObjectURL(downloadUrl);
+        downloadUrl = null;
     }
-    if(total!==null&&loaded!==total)throw new Error('Download incomplete. Please try again.');
-    const blob=new Blob(chunks,{type:'application/octet-stream'});
-    chunks=[];
-    downloadUrl=URL.createObjectURL(blob);
-    const save=$('saveDownload');save.href=downloadUrl;save.download=file.name;save.hidden=false;
-    renderDownload(loaded,loaded,rate);
-    $('downloadEta').textContent='Ready to save';
-    message($('downloadMessage'),'Received. Select Save file to save it on this device.');
-  }catch(e){
-    if(reader){try{await reader.cancel()}catch{}}
-    $('downloadEta').textContent='Failed';
-    message($('downloadMessage'),e.message||'Download failed. Please try again.',true);
-  }finally{
-    if(reader)reader.releaseLock();
-    busy=false;$('choose').disabled=false;$('disconnect').disabled=false;
-  }
+
+    $('saveDownload').hidden = true;
+    $('saveDownload').removeAttribute('href');
+    $('downloadMeter').hidden = true;
 }
-function resetMeter(file,index,total){
-  $('activeFile').textContent=(index+1)+' / '+total+' · '+file.name;
-  $('percent').textContent='0%';
-  $('progress').value=0;
-  $('bytes').textContent='0 B / '+formatSize(file.size);
-  $('speed').textContent='Measuring…';
-  $('eta').textContent='Estimating…';
-  $('meter').hidden=false;
+
+
+// Download telemetry
+
+function renderDownload(loaded, total, rate) {
+    if (total === null) {
+        $('downloadProgress').removeAttribute('value');
+        $('downloadPercent').textContent = 'Receiving…';
+
+    } else {
+        const p = total === 0
+            ? 100
+            : Math.min(100, Math.floor(loaded / total * 100));
+
+        $('downloadProgress').value = p;
+        $('downloadPercent').textContent = p + '%';
+    }
+
+    $('downloadBytes').textContent =
+        formatSize(loaded) +
+        (total === null ? '' : ' / ' + formatSize(total));
+
+    $('downloadSpeed').textContent =
+        rate > 0
+            ? formatSize(rate) + '/s'
+            : 'Measuring…';
+
+    $('downloadEta').textContent =
+        total !== null && rate > 0
+            ? formatDuration(
+                Math.max(0, total - loaded) / rate
+              ) + ' remaining'
+            : 'Estimating…';
 }
-function upload(file,index,total){
-  return new Promise((resolve,reject)=>{
-    const xhr=new XMLHttpRequest();
-    xhr.open('POST','/upload');
-    const started=performance.now();
-    let lastTime=started,lastLoaded=0,rate=0;
-    xhr.upload.onprogress=e=>{
-      if(!e.lengthComputable||e.total<=0){
-        $('progress').removeAttribute('value');
-        $('percent').textContent='Uploading…';
+
+
+// Tracked file download
+
+async function downloadTracked(file) {
+    if (busy) {
+        showFileMessage(
+            'Finish the current transfer first.',
+            true
+        );
         return;
-      }
-      const now=performance.now(), elapsed=(now-lastTime)/1000;
-      if(elapsed>=.25){
-        const sample=Math.max(0,e.loaded-lastLoaded)/elapsed;
-        rate=rate ? .65*rate+.35*sample : sample;
-        lastTime=now;lastLoaded=e.loaded;
-      }
-      const fraction=Math.min(1,Math.max(0,e.loaded/e.total));
-      const p=Math.floor(fraction*100);
-      $('progress').value=p;
-      $('percent').textContent=p+'%';
-      // Multipart byte counts include framing: file bytes below are estimates.
-      $('bytes').textContent=formatSize(Math.round(file.size*fraction))+' / '+formatSize(file.size);
-      $('speed').textContent=rate>0?formatSize(rate)+'/s':'Measuring…';
-      $('eta').textContent=rate>0?formatDuration(Math.max(0,e.total-e.loaded)/rate)+' remaining':'Estimating…';
-    };
-    xhr.upload.onload=()=>{
-      $('progress').value=100;
-      $('percent').textContent='100%';
-      $('bytes').textContent=formatSize(file.size)+' / '+formatSize(file.size);
-      $('eta').textContent='Waiting for server…';
-      message($('transfer'),'Saving '+file.name+'…');
-    };
-    xhr.onload=()=>{
-      if(xhr.status>=200&&xhr.status<300)resolve();
-      else{
-        let detail;try{detail=JSON.parse(xhr.responseText).detail}catch{}
-        reject(new Error(typeof detail==='string'?detail:'Upload failed ('+xhr.status+')'));
-      }
-    };
-    xhr.onerror=()=>reject(new Error('Network connection failed'));
-    xhr.onabort=()=>reject(new Error('Upload cancelled'));
-    const form=new FormData();form.append('file',file);xhr.send(form);
-  });
-}
-async function send(files){
-  if(busy||!files.length)return;
-  busy=true;$('choose').disabled=true;$('disconnect').disabled=true;
-  let successes=0;const errors=[];
-  try{
-    for(let i=0;i<files.length;i++){
-      const file=files[i];resetMeter(file,i,files.length);
-      message($('transfer'),'Uploading '+file.name+'…');
-      try{
-        if(file.size>MAX)throw new Error('100 MiB limit');
-        await upload(file,i,files.length);successes++;
-      }catch(e){errors.push(file.name+': '+e.message)}
     }
-  }finally{
-    busy=false;$('choose').disabled=false;$('disconnect').disabled=false;
-    $('meter').hidden=true;$('picker').value='';
-    message($('transfer'),successes+'/'+files.length+' files uploaded'+(errors.length?' · '+errors.join(' | '):''),errors.length>0);
-    loadFiles();
-  }
+
+    busy = true;
+
+    $('choose').disabled = true;
+    $('disconnect').disabled = true;
+
+    clearDownload();
+
+    $('downloadMeter').hidden = false;
+    $('downloadName').textContent = file.name;
+
+    renderDownload(0, null, 0);
+    message($('downloadMessage'), 'Connecting…');
+
+    let reader;
+
+    try {
+        const response = await fetch(
+            '/download/' + encodeURIComponent(file.name)
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                'Download failed (' + response.status +
+                '). Try Direct download or refresh the file list.'
+            );
+        }
+
+        const raw = response.headers.get('content-length');
+
+        const total = raw !== null && /^\d+$/.test(raw)
+            ? Number(raw)
+            : null;
+
+        if (
+            total !== null &&
+            (!Number.isSafeInteger(total) || total > MAX)
+        ) {
+            if (response.body) {
+                await response.body.cancel();
+            }
+
+            throw new Error(
+                'File exceeds the 100 MiB tracked-download limit. ' +
+                'Use Direct download.'
+            );
+        }
+
+        if (!response.body || !response.body.getReader) {
+            throw new Error(
+                'Tracked downloads are unavailable in this browser. ' +
+                'Use Direct download.'
+            );
+        }
+
+        reader = response.body.getReader();
+
+        let chunks = [];
+        let loaded = 0;
+        let rate = 0;
+        let lastLoaded = 0;
+        let lastTime = performance.now();
+
+        renderDownload(0, total, 0);
+        message($('downloadMessage'), 'Receiving file…');
+
+        while (true) {
+            const { done, value } = await reader.read();
+
+            if (done) {
+                break;
+            }
+
+            loaded += value.byteLength;
+
+            if (loaded > MAX) {
+                await reader.cancel();
+
+                throw new Error(
+                    'File exceeds the 100 MiB tracked-download limit. ' +
+                    'Use Direct download.'
+                );
+            }
+
+            chunks.push(value);
+
+            const now = performance.now();
+            const elapsed = (now - lastTime) / 1000;
+
+            if (elapsed >= .25) {
+                const sample = (loaded - lastLoaded) / elapsed;
+
+                rate = rate
+                    ? .65 * rate + .35 * sample
+                    : sample;
+
+                lastTime = now;
+                lastLoaded = loaded;
+
+                renderDownload(loaded, total, rate);
+            }
+        }
+
+        if (total !== null && loaded !== total) {
+            throw new Error(
+                'Download incomplete. Please try again.'
+            );
+        }
+
+        const blob = new Blob(chunks, {
+            type: 'application/octet-stream'
+        });
+
+        chunks = [];
+
+        downloadUrl = URL.createObjectURL(blob);
+
+        const save = $('saveDownload');
+
+        save.href = downloadUrl;
+        save.download = file.name;
+        save.hidden = false;
+
+        renderDownload(loaded, loaded, rate);
+
+        $('downloadEta').textContent = 'Ready to save';
+
+        message(
+            $('downloadMessage'),
+            'Received. Select Save file to save it on this device.'
+        );
+
+    } catch (e) {
+        if (reader) {
+            try {
+                await reader.cancel();
+            } catch {}
+        }
+
+        $('downloadEta').textContent = 'Failed';
+
+        message(
+            $('downloadMessage'),
+            e.message || 'Download failed. Please try again.',
+            true
+        );
+
+    } finally {
+        if (reader) {
+            reader.releaseLock();
+        }
+
+        busy = false;
+
+        $('choose').disabled = false;
+        $('disconnect').disabled = false;
+    }
 }
-$('choose').onclick=()=>$('picker').click();$('picker').onchange=e=>send(Array.from(e.target.files));const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');send(Array.from(e.dataTransfer.files))};
-Promise.all([api('/connection'),api('/session')]).then(([connection,session])=>{$('url').textContent=connection.url;setPaired(session.paired)}).catch(()=>{$('status').textContent='Offline';message($('pairMessage'),'Could not connect to the server.',true)});
-</script></body></html>
+
+
+// Reset upload telemetry
+
+function resetMeter(file, index, total) {
+    $('activeFile').textContent =
+        (index + 1) + ' / ' + total + ' · ' + file.name;
+
+    $('percent').textContent = '0%';
+    $('progress').value = 0;
+
+    $('bytes').textContent =
+        '0 B / ' + formatSize(file.size);
+
+    $('speed').textContent = 'Measuring…';
+    $('eta').textContent = 'Estimating…';
+
+    $('meter').hidden = false;
+}
+
+
+// File upload
+
+function upload(file, index, total) {
+    return new Promise((resolve, reject) => {
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.open('POST', '/upload');
+
+        const started = performance.now();
+
+        let lastTime = started;
+        let lastLoaded = 0;
+        let rate = 0;
+
+        xhr.upload.onprogress = e => {
+            if (!e.lengthComputable || e.total <= 0) {
+                $('progress').removeAttribute('value');
+                $('percent').textContent = 'Uploading…';
+                return;
+            }
+
+            const now = performance.now();
+            const elapsed = (now - lastTime) / 1000;
+
+            if (elapsed >= .25) {
+                const sample =
+                    Math.max(0, e.loaded - lastLoaded) / elapsed;
+
+                rate = rate
+                    ? .65 * rate + .35 * sample
+                    : sample;
+
+                lastTime = now;
+                lastLoaded = e.loaded;
+            }
+
+            const fraction =
+                Math.min(1, Math.max(0, e.loaded / e.total));
+
+            const p = Math.floor(fraction * 100);
+
+            $('progress').value = p;
+            $('percent').textContent = p + '%';
+
+            // Multipart byte counts include framing.
+            // Displayed file byte counts are estimates.
+
+            $('bytes').textContent =
+                formatSize(Math.round(file.size * fraction)) +
+                ' / ' + formatSize(file.size);
+
+            $('speed').textContent =
+                rate > 0
+                    ? formatSize(rate) + '/s'
+                    : 'Measuring…';
+
+            $('eta').textContent =
+                rate > 0
+                    ? formatDuration(
+                        Math.max(0, e.total - e.loaded) / rate
+                      ) + ' remaining'
+                    : 'Estimating…';
+        };
+
+        xhr.upload.onload = () => {
+            $('progress').value = 100;
+            $('percent').textContent = '100%';
+
+            $('bytes').textContent =
+                formatSize(file.size) +
+                ' / ' + formatSize(file.size);
+
+            $('eta').textContent = 'Waiting for server…';
+
+            message(
+                $('transfer'),
+                'Saving ' + file.name + '…'
+            );
+        };
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                resolve();
+
+            } else {
+                let detail;
+
+                try {
+                    detail = JSON.parse(xhr.responseText).detail;
+                } catch {}
+
+                reject(
+                    new Error(
+                        typeof detail === 'string'
+                            ? detail
+                            : 'Upload failed (' + xhr.status + ')'
+                    )
+                );
+            }
+        };
+
+        xhr.onerror = () =>
+            reject(new Error('Network connection failed'));
+
+        xhr.onabort = () =>
+            reject(new Error('Upload cancelled'));
+
+        const form = new FormData();
+
+        form.append('file', file);
+
+        xhr.send(form);
+    });
+}
+
+
+// Multiple file uploads
+
+async function send(files) {
+    if (busy || !files.length) {
+        return;
+    }
+
+    busy = true;
+
+    $('choose').disabled = true;
+    $('disconnect').disabled = true;
+
+    let successes = 0;
+    const errors = [];
+
+    try {
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+
+            resetMeter(file, i, files.length);
+
+            message(
+                $('transfer'),
+                'Uploading ' + file.name + '…'
+            );
+
+            try {
+                if (file.size > MAX) {
+                    throw new Error('100 MiB limit');
+                }
+
+                await upload(file, i, files.length);
+
+                successes++;
+
+            } catch (e) {
+                errors.push(file.name + ': ' + e.message);
+            }
+        }
+
+    } finally {
+        busy = false;
+
+        $('choose').disabled = false;
+        $('disconnect').disabled = false;
+
+        $('meter').hidden = true;
+        $('picker').value = '';
+
+        message(
+            $('transfer'),
+            successes + '/' + files.length + ' files uploaded' +
+            (errors.length ? ' · ' + errors.join(' | ') : ''),
+            errors.length > 0
+        );
+
+        loadFiles();
+    }
+}
+
+
+// File picker
+
+$('choose').onclick = () => $('picker').click();
+
+$('picker').onchange = e =>
+    send(Array.from(e.target.files));
+
+
+// Drag and drop
+
+const drop = $('drop');
+
+drop.ondragover = e => {
+    e.preventDefault();
+    drop.classList.add('drag');
+};
+
+drop.ondragleave = () => {
+    drop.classList.remove('drag');
+};
+
+drop.ondrop = e => {
+    e.preventDefault();
+    drop.classList.remove('drag');
+
+    send(Array.from(e.dataTransfer.files));
+};
+
+
+// Application initialization
+
+Promise.all([
+    api('/connection'),
+    api('/session')
+])
+.then(([connection, session]) => {
+    $('url').textContent = connection.url;
+
+    setPaired(session.paired);
+})
+.catch(() => {
+    $('status').textContent = 'Offline';
+
+    message(
+        $('pairMessage'),
+        'Could not connect to the server.',
+        true
+    );
+});
+
+</script>
+</body>
+</html>
